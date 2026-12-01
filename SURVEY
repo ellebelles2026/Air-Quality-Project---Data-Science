@@ -1,0 +1,75 @@
+TEST 1
+
+
+t1 = survey.where('Semester', are.contained_in(make_array(THIS_TERM, 'Fall 2023'))).select('Semester', 'Confidence')
+obs_1 = difference(t1, 'Confidence')
+diffs_1 = simulate(t1, 'Confidence')
+p_1 = np.count_nonzero(abs(diffs_1) >= abs(obs_1)) / len(diffs_1)
+reject_1 = p_1 < 0.05                                  # True or False: is p_1 below the 5% cutoff?
+
+Table().with_column('Simulated difference', diffs_1).hist(bins=30)
+plt.axvline(obs_1, color='red', linewidth=3)
+plt.axvline(-obs_1, color='red', linestyle='--')
+print('Observed difference:', round(obs_1, 3), '· p-value:', p_1, '· reject the null:', reject_1)
+
+
+
+TEST 2
+
+
+
+
+t2 = (survey.where('Semester', are.contained_in(make_array(THIS_TERM, 'Fall 2021')))
+            .select('Semester', 'Skills'))
+obs_2 = difference(t2, 'Skills')
+diffs_2 = simulate(t2, 'Skills')
+p_2 = np.count_nonzero(diffs_2 >= obs_2) / len(diffs_2)
+reject_2 = p_2 < 0.05
+print('Observed difference:', obs_2, '· p-value:', p_2, '· reject the null:', reject_2)
+
+
+
+
+
+TEST 3
+
+
+t3 = (survey.where('Semester', are.contained_in(make_array(THIS_TERM, 'Fall 2021')))
+            .select('Semester', 'Anxiety'))
+obs_3 = difference(t3, 'Anxiety')
+diffs_3 = simulate(t3, 'Anxiety')
+p_3 = np.count_nonzero(diffs_3 <= obs_3) / len(diffs_3)
+reject_3 = p_3 < 0.05
+print('Observed difference:', obs_3, '· p-value:', p_3, '· reject the null:', reject_3)'
+
+
+
+
+
+
+
+TEST 4
+
+
+t4 = (survey.where('Semester', are.contained_in(make_array(THIS_TERM, 'Fall 2023')))
+            .select('Semester', 'Recommend'))
+obs_4 = difference(t4, 'Recommend')
+diffs_4 = simulate(t4, 'Recommend')
+p_4 = np.count_nonzero(abs(diffs_4) >= abs(obs_4)) / len(diffs_4)
+reject_4 = p_4 < 0.05
+print('Observed difference:', obs_4, '· p-value:', p_4, '· reject the null:', reject_4)
+
+
+
+
+
+TSET 5
+
+
+t5 = (survey.where('Semester', are.contained_in(make_array(THIS_TERM, 'Fall 2021')))
+            .select('Semester', 'Power quiz'))
+obs_5 = difference(t5, 'Power quiz')
+diffs_5 = simulate(t5, 'Power quiz')
+p_5 = np.count_nonzero(diffs_5 >= obs_5) / len(diffs_5)
+reject_5 = p_5 < 0.05
+print('Observed difference:', obs_5, '· p-value:', p_5, '· reject the null:', reject_5)
