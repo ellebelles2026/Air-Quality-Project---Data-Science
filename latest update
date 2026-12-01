@@ -1,1 +1,771 @@
+CELL 1 MARKDOWN
+
+
+# **<h1 style="color: #dc2626;">Hacking Hooters: Seasonal Variations in Urban Air Pollution: An Analysis of Air Quality Data in Italy from 2004–2005</h1>**
+### **<h2 style="color: #16a34a;">Investigating the Relationship Between Seasonal Changes, Nitrogen Oxides, and Other Air Pollutants.</h2>**
+
+### **Group members:** Ella S., Vy H., Amy N, Jayden M., Ibodat S., & Bahiyah W
+
+
+* **Seasonal variations:** Changes in air quality across different seasons.
+* **Air pollution:** The concentration and relationships of different air pollutants.
+* **ppb:** Parts per Billioin
+
+## <center><b>Description of Our Plan</b></center>
+
+Our project follows a data science approach. One task is to collect and clean data on hourly sensor and reference measurements collected between **March 2004** and **February 2005***. We will split time series data by season to compare pollution levels and learn about pollution exposure. We will form null and alternative hypotheses regarding seasonal differences in pollution levels and exposure, including hypotheses that levels are higher in winter because of increased home heating demand and atmospheric inversions. Permutation tests and simulations will be used to test these hypotheses. We will include visualizations and descriptive statistics to describe the data.
+
+
+
+
+
+
+CELL 2 MARKDOWN
+
+
+## Team Roles
+
+| Member | Role | Responsibilities |
+| :--- | :--- | :--- |
+| Ella S | Visualizer | The figures |
+| Vy H | Context Expert | The background science: what the variables mean and why the question matters |
+| Amy N | Project Manager | The plan, the deadlines, and keeping everyone in the loop |
+| Jayden M | Coder 1 | Loading and cleaning the data; writing the analysis code |
+| Ibodat S | Writer | The report and slides |
+| Bahiyah W | Analyst | Choosing the statistical test or model, and checking the results |
+
+Everyone makes the visualizations for their own part and reviews the whole notebook before submission.
+
+You are probably all familiar with urban air pollution concerns, especially during colder months. What you may not know is that comprehensive air quality data for Italian cities from 2004–2005 is available for public analysis.
+
+In this project, we will:
+* Explore air quality and meteorological data for Italian urban monitoring stations spanning 2004–2005
+* Make data visualizations
+* Formulate a hypothesis
+* Test the hypothesis using simulation
+
+
+
+
+
+CELL 3 CODE
+
+
+
+from datascience import *
+url = 'data/Air Quality.csv'
+air = Table.read_table(url)
+air.show(3)
+
+
+
+
+CELL 4 MARKDOWN
+
+
+
+<h1 style="color: #dc2626;">Introduction to the Dataset</h1>
+
+***The Air Quality dataset** is publicly available through the UCI Machine Learning Repository.* <br> 
+
+It contains measurements collected using a chemical multisensor device installed near road level in a significantly polluted urban area in Italy. 
+
+
+<h2 style="color: #16a34a;">Dataset Information</h2>
+
+| Category | Information |
+|---|---|
+| Dataset Name | Air Quality |
+| Data Source | UCI Machine Learning Repository |
+| Location | Urban area in Italy |
+| Collection Period | March 2004 – February 2005 |
+| Number of Observations | 9,358 |
+| Frequency | Hourly measurements |
+| Environment | Urban area significantly affected by air pollution |
+| Main Purpose | Monitoring air pollution and environmental conditions |
+
+
+<h2 style="color: #16a34a;">Dataset Variables</h2>
+
+| Variable | Description | Unit |
+|---|---|---|
+| Date | Date of measurement | Date |
+| Time | Time of measurement | Time |
+| CO(GT) | Carbon monoxide concentration | mg/m³ |
+| NMHC(GT) | Non-methane hydrocarbons concentration | µg/m³ |
+| C6H6(GT) | Benzene concentration | µg/m³ |
+| NOx(GT) | Nitrogen oxides concentration | ppb |
+| NO2(GT) | Nitrogen dioxide concentration | µg/m³ |
+| T | Temperature | °C |
+| RH | Relative humidity | % |
+| AH | Absolute humidity | — |
+| PT08.S1–PT08.S5 | Responses from five chemical sensors | Sensor readings |
+
+<h2 style="color: #16a34a;">Variable of Interest</h2>
+
+| Variable | Description |
+|---|---|
+| NOx(GT) | Nitrogen oxides concentration |
+| Unit | Parts per billion (ppb) |
+| Summer | June – August |
+| Winter | December – February |
+| Research Goal | Compare average NOx concentrations between summer and winter |
+
+
+
+
+
+CELL 5 MARKDOWN
+
+
+
+
+
+<h1 style="color: #dc2626;">Background Research</h1>
+<h2 style="color: #16a34a;">What Is NOx?</h2>
+
+NOx stands for **nitrogen oxides**, a group of reactive gases primarily consisting of:
+- *Nitric oxide (NO).*
+- *Nitrogen dioxide (NO2).*
+
+
+
+
+These pollutants are mainly produced through fuel combustion, including emissions from motor vehicles, power plants, and industrial activities.
+
+NOx is important because it contributes to atmospheric chemical reactions and the formation of other pollutants, including ground-level ozone and fine particulate matter.
+
+According to the U.S. Environmental Protection Agency (EPA), exposure to nitrogen oxides is associated with adverse respiratory health effects.
+
+Therefore, studying NOx concentrations is important for understanding urban air pollution and its potential environmental and health impacts.
+
+
+
+<h2 style="color: #16a34a;">How Do Seasons Affect Air Pollution?</h2>
+
+Seasonal changes can influence the concentration of air pollutants in the atmosphere.
+
+During winter, NOx concentrations may increase due to several environmental and human-related factors.
+
+For example:
+1. *Reduced sunlight:* Lower solar radiation during winter can reduce photochemical reactions that transform NO2 in the atmosphere.
+2. *Atmospheric conditions:* Changes in atmospheric mixing and boundary layer height can influence how easily pollutants disperse.
+3. *Human activities:* Traffic and fuel combustion contribute to nitrogen oxide emissions throughout the year.
+
+During summer, stronger sunlight and increased photochemical activity can influence the transformation of nitrogen oxides and their atmospheric concentrations.
+
+However, seasonal patterns are not necessarily identical across different cities because local emissions, weather conditions, and geographical characteristics also matter.
+
+
+
+
+<h2 style="color: #16a34a;">Previous Scientific Research</h2>
+
+Voiculescu et al. (2020).
+
+Title: *Role of Meteorological Parameters in the Diurnal and Seasonal Variation of NO2 in a Romanian Urban Environment.*
+
+The researchers investigated seasonal and daily variations in nitrogen dioxide concentrations in an urban environment in Braila, Romania.
+
+Their study analyzed air quality measurements collected between 2009 and 2014.
+
+Important findings:
+* NO2 concentrations were generally higher during winter.
+* Summer generally showed lower NO2 concentrations.
+* Traffic contributed significantly to urban NO2 pollution.
+* Seasonal meteorological conditions influenced pollutant concentrations and dispersion.
+
+The researchers suggested that reduced photochemical activity during winter and seasonal atmospheric conditions could contribute to higher winter NO2 concentrations.
+
+These findings provide scientific background for investigating whether NOx concentrations differ between summer and winter in our dataset.
+
+An important distinction is that this previous study investigated NO2, whereas our project investigates total NOx. Therefore, its findings provide supporting background rather than direct proof of our hypothesis.
+
+
+
+
+
+
+
+CELL 6 MARKDOWN
+
+
+<h1 style="color: #dc2626;">Research Question and Hypothesis</h1>
+
+<h2 style="color: #16a34a;">Research Question</h2>
+
+**Does the average NOx concentration differ significantly between summer and winter?** 
+
+<h2 style="color: #16a34a;">Variables</h2>
+
+| Variable | Description |
+|---|---|
+| Independent variable | Season (Summer / Winter) |
+| Dependent variable | NOx concentration |
+| Measurement unit | Parts per billion (ppb) |
+| Population of interest | NOx concentrations during summer and winter in the study period |
+
+
+<h2 style="color: #16a34a;">Hypotheses</h2>
+
+**Null Hypothesis (H₀):**
+There is no significant difference in average NOx concentrations between summer and winter.
+
+$$
+H_0: \mu_{\text{summer}} = \mu_{\text{winter}}
+$$
+
+**Alternative Hypothesis (H₁):**
+There is a significant difference in average NOx concentrations between summer and winter.
+
+$$
+H_1:\mu_{\text{summer}} = mu_{\text{winter}}
+$$
+
+<h2 style="color: #16a34a;">Expected Outcome</h2>
+
+Based on previous scientific research, we expect that **winter may have higher NOx concentrations than summer**.
+
+However, this is an expectation based on previous research, not a confirmed result from our dataset.
+
+
+
+
+
+CELL 7 MARKDOWN
+
+
+
+<h1 style="color: #dc2626;">Analysis Plan</h1>
+
+<h2 style="color: #16a34a;">Seasonal Classification</h2>
+
+| Season | Months |
+|---|---|
+| Spring | March, April, May |
+| Summer | June, July, August |
+| Fall | September, October, November |
+| Winter | December, January, February |
+
+For our statistical analysis, we only compare summer and winter.
+
+<h2 style="color: #16a34a;">Data Cleaning</h2>
+
+**Before analyzing the data, we will:**
+
+1. Load the dataset.
+2. Identify missing values.
+3. Replace -200 with NaN because -200 represents missing data.
+4. Remove unnecessary empty columns.
+5. Convert the Date and Time columns into datetime format.
+6. Create a season column.
+
+<h2 style="color: #16a34a;">Statistical Unit</h2>
+
+The original dataset contains hourly observations.
+
+However, consecutive hourly measurements may be correlated because air pollution levels can remain similar over short periods.
+
+To reduce the influence of hourly dependence, we will calculate **daily average NOx concentrations**.
+
+Each day will then contribute one observation to the summer or winter group.
+
+*This does not completely eliminate time-series dependence, so we will acknowledge it as a limitation.*
+
+<h2 style="color: #16a34a;">Statistical Test</h2>
+
+We will use: **Welch’s Independent Two-Sample t-test.**
+
+**Why?**
+
+- We are comparing two independent groups: summer and winter.
+- We want to compare their average NOx concentrations.
+- Welch’s t-test does not require the two groups to have equal variances.
+
+**Significance level:**
+
+$$
+\alpha=0.05
+$$
+
+**Decision rule:**
+
+- If p-value < 0.05: Reject H₀.
+- If p-value ≥ 0.05: Fail to reject H₀.
+
+We will also calculate a 95% confidence interval for the difference in means.
+
+
+
+
+
+
+
+CELL 8 CODE
+
+
+
+# Import Numpy and Datascience modules.
+import numpy as np
+import pandas as pd
+from datascience import *
+import matplotlib.pyplot as plt
+%matplotlib inline
+
+
+
+
+
+
+
+CELL 9 MARKDOWN
+
+
+### Load the Data:
+
+
+
+
+
+
+
+CELL 10 CODE
+
+
+# Load the Air Quality dataset using commas as the column separator
+url = 'data/Air Quality.csv'
+air = Table.read_table(url, sep=',')
+
+# Display basic information
+print(f"Number of rows: {air.num_rows}")
+print(f"Number of variables: {air.num_columns}")
+
+# Show first few rows
+air.show(3)
+
+
+
+
+
+
+CELL 11 MARKDOWN
+
+
+## Data Cleaning and Preparation
+
+### Remove Unnecessary Columns
+The original dataset contains two unnecessary empty columns at the end of the file. These columns do not contain any useful information and will be removed before further analysis.
+
+
+
+
+
+CELL 12 CODE
+
+
+valid_cols = [c for c in air.labels if not c.startswith('Unnamed') and c.strip() != '']
+air_clean = air.select(valid_cols)
+air_clean.show(3)
+
+
+
+
+
+
+CELL 13 MARKDOWN
+
+
+### Handle Missing Values
+In the original dataset, missing values are represented by -200 rather than standard NaN values.
+To ensure that missing data are correctly identified and handled during analysis, all occurrences of -200 will be replaced with NaN.
+
+
+
+
+CELL 14 CODE
+
+
+for col in air_clean.labels:
+    if col not in ['Date', 'Time']:
+        vals = air_clean.column(col).astype(float)
+        vals = np.where(vals == -200, np.nan, vals)
+        air_clean = air_clean.with_column(col, vals)
+
+air_clean.show(3)
+
+
+
+
+
+
+CELL 15 MARKDOWN
+
+
+### Convert Date and Time
+The Date and Time columns are initially stored as separate variables.
+We combine them into a single DateTime column and convert the values into datetime format. This allows us to organize observations chronologically and calculate daily average NOx concentrations.
+
+
+
+
+
+
+CELL 16 CODE
+
+
+from datetime import datetime
+
+dates = air_clean.column('Date')
+times = air_clean.column('Time')
+
+datetime_strs = []
+date_only_strs = []
+months = []
+
+for d, t in zip(dates, times):
+    try:
+        t_clean = str(t).replace('.', ':')
+        dt = datetime.strptime(f"{d} {t_clean}", "%d/%m/%Y %H:%M:%S")
+        datetime_strs.append(dt.strftime("%Y-%m-%d %H:%M:%S"))
+        date_only_strs.append(dt.strftime("%Y-%m-%d"))
+        months.append(dt.month)
+    except Exception:
+        datetime_strs.append("INVALID")
+        date_only_strs.append("INVALID")
+        months.append(-1)
+
+air_clean = air_clean.with_columns(
+    'DateTime', datetime_strs,
+    'Clean_Date', date_only_strs,
+    'Month', months
+)
+air_clean.show(3)
+
+
+
+
+
+CELL 17 MARKDOWN
+
+
+### Create a Season Column
+To investigate seasonal variations in NOx concentrations, each observation will be classified into one of four seasons based on its month.
+The seasonal classification is defined as follows:
+* Spring: March, April, May
+* Summer: June, July, August
+* Fall: September, October, November
+* Winter: December, January, February
+
+
+
+
+
+CELL 18 CODE
+
+
+def get_season(month):
+    if month in [3, 4, 5]:
+        return 'Spring'
+    elif month in [6, 7, 8]:
+        return 'Summer'
+    elif month in [9, 10, 11]:
+        return 'Fall'
+    elif month in [12, 1, 2]:
+        return 'Winter'
+    else:
+        return 'Unknown'
+
+seasons = [get_season(m) for m in air_clean.column('Month')]
+air_clean = air_clean.with_column('Season', seasons)
+air_clean.show(3)
+
+
+
+
+
+
+CELL 19 MARKDOWN
+
+
+### Remove Mising NOx Values
+Since NOx concentration is the primary variable of interest, observations with missing NOx values cannot be used in the statistical analysis.
+Therefore, observations with missing NOx concentrations or invalid datetime values will be excluded.
+
+
+
+
+
+CELL 20 CODE
+
+
+valid_dates = air_clean.where('DateTime', are.not_equal_to('INVALID'))
+nox_vals = valid_dates.column('NOx(GT)')
+air_valid_nox = valid_dates.take(np.where(~np.isnan(nox_vals))[0])
+
+print("Remaining hourly observations:", air_valid_nox.num_rows)
+air_valid_nox.show(3)
+
+
+
+
+
+CELL 21 MARKDOWN
+
+
+### Create the Daily Average Dataset
+The original dataset contains hourly observations. However, consecutive hourly measurements may be correlated because air pollution concentrations can remain similar over short periods.
+To reduce the influence of hourly dependence, we calculate the daily average NOx concentration for each day].
+Each row in the new analytical dataset represents one day rather than one hour. The dataset will include the date, daily average NOx concentration, number of hourly observations, and corresponding season.
+
+
+
+
+
+
+
+CELL 22 CODE
+
+
+
+daily_counts = air_valid_nox.group(['Clean_Date', 'Season'])
+daily_means = air_valid_nox.select(['Clean_Date', 'Season', 'NOx(GT)']).group(['Clean_Date', 'Season'], np.mean)
+
+daily_air = daily_means.with_column('Hourly_Count', daily_counts.column('count')).relabeled('NOx(GT) mean', 'Daily_Avg_NOx')
+daily_air.show(5)
+
+
+
+
+
+CELL 23 MARKDOWN
+
+
+### Select Summer and Winter
+Since our research question focuses specifically on the difference in average NOx concentrations between summer and winter, we select observations from these two seasons for further analysis.
+Spring and fall observations will not be included in the statistical comparison.
+
+
+
+
+
+CELL 24 CODE
+
+
+summer_winter_daily = daily_air.where('Season', are.contained_in(['Summer', 'Winter']))
+summer_winter_daily.show(5)
+
+
+
+
+
+
+CELL 25 MARKDOWN
+
+
+### Final Summary Table
+The final summary table provides an overview of the prepared dataset by comparing the number of daily observations and the average NOx concentration between summer and winter. It helps summarize the data distribution before proceeding to statistical analysis.
+
+
+
+
+
+
+CELL 26 CODE
+
+
+
+summary_table = summer_winter_daily.select(['Season', 'Daily_Avg_NOx']).group('Season', np.mean)
+counts_table = summer_winter_daily.group('Season')
+
+final_summary = counts_table.with_column(
+    'Average_Daily_NOx_ppb', summary_table.column('Daily_Avg_NOx mean')
+).relabeled('count', 'Number_of_Days')
+
+final_summary.show()
+
+
+
+
+
+
+CELL 27 MARKDOWN
+
+
+
+### Final Dataset
+After completing all data cleaning and preparation steps, the final dataset contains daily average NOx concentrations for summer and winter.
+This dataset will be used for descriptive statistics, data visualization, and hypothesis testing in the following sections.
+
+
+
+
+
+
+
+
+
+CELL 28 CODE
+
+
+
+final_dataset = summer_winter_daily
+print("Total daily observations (Summer + Winter):", final_dataset.num_rows)
+final_dataset.show(10)
+
+
+
+
+
+
+CELL 29 MARKDOWN
+
+
+## Simulation and Hypothesis Testing
+
+
+
+
+
+
+CELL 30 CODE
+
+
+
+summer_daily = final_dataset.where('Season', 'Summer').column('Daily_Avg_NOx')
+winter_daily = final_dataset.where('Season', 'Winter').column('Daily_Avg_NOx')
+
+summer_daily = summer_daily[~np.isnan(summer_daily)]
+winter_daily = winter_daily[~np.isnan(winter_daily)]
+
+sw_clean = Table().with_columns(
+    'Season', np.append(np.repeat('Winter', len(winter_daily)), np.repeat('Summer', len(summer_daily))),
+    'Daily_Avg_NOx', np.append(winter_daily, summer_daily)
+)
+
+def winter_minus_summer(tbl):
+    winter_mean = np.mean(tbl.where('Season', 'Winter').column('Daily_Avg_NOx'))
+    summer_mean = np.mean(tbl.where('Season', 'Summer').column('Daily_Avg_NOx'))
+    return winter_mean - summer_mean
+
+observed_difference = winter_minus_summer(sw_clean)
+print(f"Winter mean daily NOx: {np.mean(winter_daily):.2f} ppb")
+print(f"Summer mean daily NOx: {np.mean(summer_daily):.2f} ppb")
+print(f"Observed difference (Winter - Summer): {observed_difference:.2f} ppb")
+
+
+
+
+
+
+
+CELL 31 CODE
+
+
+def one_shuffled_difference():
+    shuffled_labels = sw_clean.sample(with_replacement=False).column('Season')
+    shuffled_table = sw_clean.select('Daily_Avg_NOx').with_column('Season', shuffled_labels)
+    return winter_minus_summer(shuffled_table)
+
+np.random.seed(2023)
+
+num_repetitions = 10000
+differences = make_array()
+for i in np.arange(num_repetitions):
+    differences = np.append(differences, one_shuffled_difference())
+
+results = Table().with_column('Simulated Difference', differences)
+
+results.hist('Simulated Difference')
+plt.scatter(observed_difference, 0, color='red', s=200, zorder=3)
+plt.xlabel('Winter - Summer mean daily NOx (ppb)')
+plt.title('Differences in Means Under the Null Hypothesis')
+plt.savefig('abstract_figure.png', bbox_inches='tight', dpi=150)
+plt.show()
+
+p_value_one_sided = np.count_nonzero(differences >= observed_difference) / num_repetitions
+p_value_two_sided = np.count_nonzero(np.abs(differences) >= np.abs(observed_difference)) / num_repetitions
+
+print("One-sided p-value:", p_value_one_sided)
+print("Two-sided p-value:", p_value_two_sided)
+
+
+
+
+
+
+CELL 32 MARKDOWN
+
+## Bootstrap Confidence Interval
+
+
+
+
+
+
+
+CELL 33 CODE
+
+
+
+winter_tbl = sw_clean.where('Season', 'Winter')
+summer_tbl = sw_clean.where('Season', 'Summer')
+
+def one_bootstrap_difference():
+    winter_resample = winter_tbl.sample()
+    summer_resample = summer_tbl.sample()
+    return (
+        np.mean(winter_resample.column('Daily_Avg_NOx'))
+        - np.mean(summer_resample.column('Daily_Avg_NOx'))
+    )
+
+np.random.seed(2023)
+num_boot = 5000
+boot_differences = make_array()
+for i in np.arange(num_boot):
+    boot_differences = np.append(boot_differences, one_bootstrap_difference())
+
+left_end = percentile(2.5, boot_differences)
+right_end = percentile(97.5, boot_differences)
+
+print(f"95% confidence interval for Winter - Summer: ({np.round(left_end, 2)}, {np.round(right_end, 2)}) ppb")
+
+Table().with_column('Bootstrap Difference', boot_differences).hist('Bootstrap Difference')
+plt.plot([left_end, right_end], [0, 0], color='yellow', lw=8)
+plt.title('Bootstrap Differences with 95% Interval')
+plt.show()
+
+
+
+
+
+
+
+
+
+CELL 34 MARKDOWN
+
+
+
+
+
+
+
+## Conclusions
+
+In our analysis of daily average nitrogen oxides ($\text{NO}_x$, measured in ppb) from the Italian urban air quality dataset, we compared **87 winter days** (December–February) and **86 summer days** (June–August), totaling **173 daily observations**.
+
+* **Key Findings:** Daily average $\text{NO}_x$ concentrations were substantially higher in **winter** (**357.48 ppb**) than in **summer** (**110.81 ppb**), giving an observed difference (`Winter - Summer`) of **246.67 ppb**. This aligns with our expectation that winter $\text{NO}_x$ levels would be higher than summer levels and is consistent with broader background research on seasonal air pollution patterns (such as reduced winter sunlight and atmospheric dispersion/mixing factors, while noting that prior work like Voiculescu et al., 2020 studied $\text{NO}_2$ rather than total $\text{NO}_x$).
+* **Hypothesis Test & Confidence Interval:** Across 10,000 permutation shuffles under the null hypothesis ($\mu_{\text{summer}} = \mu_{\text{winter}}$), both the one-sided and two-sided $p$-values were **0.0** ($\alpha = 0.05$), so we **reject the null hypothesis**. Additionally, the 95% bootstrap confidence interval for the difference in daily means (`Winter - Summer`) is **(214.28, 278.84) ppb**, which does not include 0.
+
+### Limitations
+* **Single-year dataset:** The data spans one year (March 2004 – February 2005) from a roadside monitoring setup in an urban area in Italy, so results describe this specific period and site rather than all years or locations.
+* **Time-series dependence (autocorrelation):** Aggregating hourly measurements into daily averages reduces short-term hourly correlation, though consecutive days can still share similar weather or traffic/heating patterns.
+* **Sensor & missing-data considerations:** Missing readings coded as `-200` and chemical multisensor behavior (such as cross-sensitivity or drift over time) can affect available observations and measurements.
+
+### Future Work
+* Explore other pollutants in the dataset (such as $\text{NO}_2$, $\text{CO}$, or $\text{C}_6\text{H}_6$) and compare spring and fall alongside summer and winter.
+* Examine hourly/diurnal patterns (such as rush-hour peaks) or relationships between $\text{NO}_x$ and meteorological variables like temperature (`T`), relative humidity (`RH`), and absolute humidity (`AH`).
+
+
+
 
