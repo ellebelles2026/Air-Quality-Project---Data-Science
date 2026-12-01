@@ -73,3 +73,17 @@ diffs_5 = simulate(t5, 'Power quiz')
 p_5 = np.count_nonzero(diffs_5 >= obs_5) / len(diffs_5)
 reject_5 = p_5 < 0.05
 print('Observed difference:', obs_5, '· p-value:', p_5, '· reject the null:', reject_5)
+
+
+
+
+TEST 6
+
+
+t6 = (survey.where('Semester', are.contained_in(make_array(THIS_TERM, 'Fall 2023')))
+            .select('Semester', 'Quiz points'))
+obs_6 = difference(t6, 'Quiz points')
+diffs_6 = simulate(t6, 'Quiz points')
+p_6 = np.count_nonzero(abs(diffs_6) >= abs(obs_6)) / len(diffs_6)
+reject_6 = p_6 < 0.05
+print('Observed difference:', obs_6, '· p-value:', p_6, '· reject the null:', reject_6)
